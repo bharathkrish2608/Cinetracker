@@ -16,7 +16,10 @@ if not DATABASES["default"]["PASSWORD"]:  # noqa: F405
     raise ImproperlyConfigured("POSTGRES_PASSWORD must be configured in production.")
 
 CSRF_COOKIE_SECURE = True
+CSRF_COOKIE_SAMESITE = "None"
 SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_SAMESITE = "None"
+AUTH_COOKIE_SAMESITE = "None"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = os.getenv("DJANGO_SECURE_SSL_REDIRECT", "true").lower() == "true"
 SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_SECURE_HSTS_SECONDS", "31536000"))

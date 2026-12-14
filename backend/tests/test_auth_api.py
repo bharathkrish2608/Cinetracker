@@ -1,6 +1,9 @@
+import importlib
 import pytest
+from django.test import override_settings
 from rest_framework.test import APIClient
 
+import config.settings as base_settings
 from apps.accounts.authentication import ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE
 from apps.accounts.models import User
 
@@ -245,3 +248,72 @@ def test_suspended_accounts_cannot_login_or_use_existing_access_token():
 
     assert client.get("/api/v1/auth/me/").status_code == 401
     assert login(APIClient(enforce_csrf_checks=True)).status_code == 401
+
+
+def test_prod_settings_define_cross_site_cookie_attributes(monkeypatch):
+    monkeypatch.setattr(base_settings, "SECRET_KEY", "prod-test-secret-key-987654321")
+    monkeypatch.setattr(base_settings, "ALLOWED_HOSTS", ["cinetrack-api-fkup.onrender.com"])
+    monkeypatch.setitem(base_settings.DATABASES["default"], "PASSWORD", "prod-db-pass")
+
+    prod_settings = importlib.import_module("config.prod_settings")
+
+    assert prod_settings.DEBUG is False
+    assert prod_settings.CSRF_COOKIE_SECURE is True
+    assert prod_settings.CSRF_COOKIE_SAMESITE == "None"
+    assert prod_settings.SESSION_COOKIE_SECURE is True
+    assert prod_settings.SESSION_COOKIE_SAMESITE == "None"
+    assert prod_settings.AUTH_COOKIE_SAMESITE == "None"
+
+
+def test_default_dev_cookies_keep_samesite_lax():
+    create_user()
+    client = APIClient(enforce_csrf_checks=True)
+    csrf_res = client.get("/api/v1/auth/csrf/")
+    login_res = login(client)
+
+    assert csrf_res.cookies["csrftoken"]["samesite"] == "Lax"
+    assert login_res.cookies[ACCESS_TOKEN_COOKIE]["samesite"] == "Lax"
+    assert login_res.cookies[REFRESH_TOKEN_COOKIE]["samesite"] == "Lax"
+    assert bool(login_res.cookies[ACCESS_TOKEN_COOKIE]["httponly"]) is True
+    assert bool(login_res.cookies[REFRESH_TOKEN_COOKIE]["httponly"]) is True
+
+
+@override_settings(
+    DEBUG=False,
+    CSRF_COOKIE_SECURE=True,
+    CSRF_COOKIE_SAMESITE="None",
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SAMESITE="None",
+    AUTH_COOKIE_SAMESITE="None",
+)
+def test_production_cookie_attributes_on_csrf_login_refresh_and_logout():
+    create_user()
+    client = APIClient(enforce_csrf_checks=True)
+
+    csrf_res = client.get("/api/v1/auth/csrf/")
+    assert csrf_res.status_code == 200
+    assert csrf_res.cookies["csrftoken"]["samesite"] == "None"
+    assert bool(csrf_res.cookies["csrftoken"]["secure"]) is True
+
+    login_res = login(client)
+    assert login_res.status_code == 200
+    for cookie_name in (ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE):
+        cookie = login_res.cookies[cookie_name]
+        assert bool(cookie["httponly"]) is True
+        assert bool(cookie["secure"]) is True
+        assert cookie["samesite"] == "None"
+
+    refresh_res = post(client, "/api/v1/auth/refresh/")
+    assert refresh_res.status_code == 200
+    for cookie_name in (ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE):
+        cookie = refresh_res.cookies[cookie_name]
+        assert bool(cookie["httponly"]) is True
+        assert bool(cookie["secure"]) is True
+        assert cookie["samesite"] == "None"
+
+    logout_res = post(client, "/api/v1/auth/logout/")
+    assert logout_res.status_code == 200
+    for cookie_name in (ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE):
+        cookie = logout_res.cookies[cookie_name]
+        assert cookie.value == ""
+        assert cookie["samesite"] == "None"

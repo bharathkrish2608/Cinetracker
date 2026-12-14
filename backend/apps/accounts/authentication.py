@@ -24,13 +24,14 @@ class CookieJWTAuthentication(JWTAuthentication):
 
 def set_auth_cookies(response, access_token, refresh_token):
     secure = not settings.DEBUG
+    samesite = getattr(settings, "AUTH_COOKIE_SAMESITE", "Lax")
     response.set_cookie(
         ACCESS_TOKEN_COOKIE,
         str(access_token),
         max_age=int(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds()),
         httponly=True,
         secure=secure,
-        samesite="Lax",
+        samesite=samesite,
         path="/",
     )
     response.set_cookie(
@@ -39,11 +40,12 @@ def set_auth_cookies(response, access_token, refresh_token):
         max_age=int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()),
         httponly=True,
         secure=secure,
-        samesite="Lax",
+        samesite=samesite,
         path="/",
     )
 
 
 def clear_auth_cookies(response):
-    response.delete_cookie(ACCESS_TOKEN_COOKIE, path="/", samesite="Lax")
-    response.delete_cookie(REFRESH_TOKEN_COOKIE, path="/", samesite="Lax")
+    samesite = getattr(settings, "AUTH_COOKIE_SAMESITE", "Lax")
+    response.delete_cookie(ACCESS_TOKEN_COOKIE, path="/", samesite=samesite)
+    response.delete_cookie(REFRESH_TOKEN_COOKIE, path="/", samesite=samesite)
