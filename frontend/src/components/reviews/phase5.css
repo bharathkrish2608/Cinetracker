@@ -1,0 +1,80 @@
+.title-rating-control {
+  display: grid;
+  max-width: 520px;
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--ink);
+}
+.title-rating-control__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.title-rating-control__row label,
+.title-rating-control__review span {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #d4d4d4;
+}
+.title-rating-control select,
+.title-rating-control textarea {
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 0;
+  padding: 8px 9px;
+  background: rgb(0 0 0 / 82%);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+}
+.title-rating-control select:focus,
+.title-rating-control textarea:focus {
+  border-color: var(--crimson);
+}
+.title-rating-control textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+.title-rating-control__review {
+  display: grid;
+  gap: 6px;
+}
+.title-rating-control__actions {
+  display: flex;
+  gap: 8px;
+}
+.title-rating-control__actions button,
+.phase5-signin {
+  min-height: 38px;
+  border: 1px solid var(--crimson);
+  border-radius: 0;
+  padding: 8px 12px;
+  background: var(--crimson);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.title-rating-control__actions button:hover:not(:disabled),
+.phase5-signin:hover {
+  background: var(--red);
+  border-color: var(--red);
+}
+.title-rating-control__actions .phase5-delete {
+  border-color: rgb(255 255 255 / 35%);
+  background: rgb(0 0 0 / 60%);
+  color: var(--ink);
+}
+.title-rating-control__actions .phase5-delete:hover:not(:disabled) {
+  border-color: var(--red);
+  background: rgb(0 0 0 / 80%);
+  color: var(--red);
+}
+.phase5-signin {
+  margin-top: 16px;
+}
+.title-rating-control .form-error {
+  border-color: var(--red);
+  background: rgb(0 0 0 / 85%);
+  color: var(--ink);
+}

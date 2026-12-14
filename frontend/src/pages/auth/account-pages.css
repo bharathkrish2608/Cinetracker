@@ -1,0 +1,105 @@
+.account-page {
+  max-width: 720px;
+  min-height: 430px;
+  padding: 48px 0 64px;
+}
+.account-page__intro h1 {
+  margin: 18px 0 10px;
+  font-size: 54px;
+  font-weight: 500;
+  line-height: 1.08;
+}
+.account-page__intro > p:last-child {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.account-form {
+  display: grid;
+  max-width: 450px;
+  gap: 16px;
+  margin-top: 27px;
+}
+.account-form .button {
+  justify-self: start;
+  min-width: 140px;
+  margin-top: 2px;
+}
+.account-page__switch {
+  margin-top: 23px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.account-page__switch a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--crimson);
+}
+.account-page__switch a:hover {
+  color: var(--red);
+}
+.form-error {
+  margin: 0;
+  border-left: 2px solid var(--red);
+  padding: 9px 12px;
+  background: #1a0606;
+  color: #ffd6d6;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.form-success {
+  margin: 0;
+  border-left: 2px solid #4ea860;
+  padding: 9px 12px;
+  background: #08170b;
+  color: #cdebd2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.route-loading {
+  min-height: 360px;
+  padding-top: 60px;
+}
+.account-menu {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.account-menu__user {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.account-menu__user:hover {
+  color: var(--red);
+}
+.account-menu__logout {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .account-page {
+    padding-top: 37px;
+  }
+  .account-page__intro h1 {
+    font-size: 44px;
+  }
+  .account-menu {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .account-menu {
+    gap: 8px;
+  }
+  .account-menu__user {
+    max-width: 76px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
